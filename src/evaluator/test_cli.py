@@ -26,5 +26,5 @@ def test_args() -> None:
     assert valid.loglevel == "INFO"
     assert valid.dataset == Path(__file__).parents[2] / "data" / "dataset.csv"
     assert valid.model == "whatever"
-    assert valid.llm_address == "http://localhost:8000"
+    assert valid.llm_address == "http://localhost:8000/"
     assert valid.retriever_address == "http://localhost:8001/retrieve"
