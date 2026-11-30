@@ -45,4 +45,3 @@ grep -cE '^\| [0-9]+ \|' data/katalog_istochnikov_RUDN.md             # 63
 
 - The tables are large; edit targeted rows rather than reformatting whole tables, to keep diffs reviewable.
 - When adding/removing a question, update `registry.md`, `groups.md`, `tipy_polzovateley_RUDN.md`, `plan_pokrytiya_tem.md`, and any affected totals together.
-- There is no `.gitignore`; `.DS_Store` is untracked. Do not commit it.
