@@ -36,6 +36,7 @@ classifiers = [
 
 dependencies = [
     "ragas==0.4.4",
+    "certifi==2026.11.20",
 ]
 
 [project.urls]
