@@ -35,8 +35,9 @@ classifiers = [
 ]
 
 dependencies = [
-    "ragas==0.4.4",
     "certifi==2026.11.20",
+    "httpx==0.29.0",
+    "ragas==0.4.4",
 ]
 
 [project.urls]

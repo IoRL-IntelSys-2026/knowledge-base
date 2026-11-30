@@ -3,17 +3,16 @@
 import argparse
 import asyncio
 import datetime as dt
-import json
 import logging
 from os import environ, getenv
 from pathlib import Path
 from ssl import SSLContext, create_default_context
 from typing import Final, NamedTuple, ReadOnly, TypedDict
-from urllib.requests import Request, urlopen
 
 environ["RAGAS_DO_NOT_TRACK"] = "true"
 
 import certifi
+import httpx
 from openai import AsyncOpenAI
 from pydantic import BaseModel, HttpUrl, TypeAdapter
 from ragas import Dataset, experiment
@@ -148,24 +147,20 @@ async def run_retriever(
     RetrieverTestResult
         Оценки ответа на текущий вопрос.
     """
-    with urlopen(
-        Request(
+    async with httpx.AsyncClient() as client:
+        response: Final = await client.post(
             address,
-            json.dumps({"query": row.user_input, "top_k": 5}).encode("utf-8"),
-            {
+            json={"query": row.user_input, "top_k": 5},
+            headers={
                 "Content-Type": "application/json",
                 "Accept": "application/json",
             },
-        ),
-        timeout=30,
-        context=ctx,
-    ) as sock:
-        response: Final = (
-            json.loads(sock.read.decode("utf-8")) if sock.status == 200 else []
+            timeout=30,
+            context=ctx,
         )
-        if not response:
-            logger.error("Запрос не удался, сервер вернул %d", sock.status)
-    contexts: Final[list[str]] = [chunk["text"] for chunk in response["chunks"]]
+        response.raise_for_status()
+        data: Final = response.json()
+    contexts: Final[list[str]] = [chunk["text"] for chunk in data["chunks"]]
     async with asyncio.TaskGroup() as tg:
         entity: Final = tg.create_task(
             metrics.entity.ascore(
@@ -183,7 +178,6 @@ async def run_retriever(
         )
         recall: Final = tg.create_task(
             metrics.recall.ascore(
-                user_input=row.user_input,
                 reference=row.reference,
                 retrieved_contexts=contexts,
             )
@@ -191,13 +185,13 @@ async def run_retriever(
         relevance: Final = tg.create_task(
             metrics.relevance.ascore(
                 user_input=row.user_input,
-                reference=row.reference,
                 retrieved_contexts=contexts,
             )
         )
     return {
         "user_input": row.user_input,
         "reference": row.reference,
+        "contexts": contexts,
         "entity_recall": entity.result().value,
         "precision": precision.result().value,
         "context_recall": recall.result().value,
