@@ -14,7 +14,7 @@ environ["RAGAS_DO_NOT_TRACK"] = "true"
 import certifi
 import httpx
 from openai import AsyncOpenAI
-from pydantic import BaseModel, HttpUrl, TypeAdapter
+from pydantic import BaseModel, HttpUrl
 from ragas import Dataset, experiment
 from ragas.cache import DiskCacheBackend
 from ragas.llms import llm_factory
@@ -81,7 +81,6 @@ def parse_args(
     argparse.Namespace
         Именное пространство с обработанными аргументами.
     """
-    adapter: Final = TypeAdapter(HttpModel)
     parser: Final = argparse.ArgumentParser(
         description=(
             "Оценивает качество ответов RAG-системы с использованием LLM-судьи."
@@ -110,13 +109,13 @@ def parse_args(
     parser.add_argument(
         "--llm-address",
         help="Адрес LLM-интерфейса.",
-        type=lambda x: str(adapter.validate_python(x).url),
+        type=lambda x: str(HttpModel(url=HttpUrl(x)).url),
         default="http://localhost:8000",
     )
     parser.add_argument(
         "--retriever-address",
         help="Адрес сервера ретривера.",
-        type=lambda x: str(adapter.validate_python(x).url),
+        type=lambda x: str(HttpModel(url=HttpUrl(x)).url),
         default="http://localhost:8001/retrieve",
     )
     return parser.parse_args(args)
