@@ -147,7 +147,7 @@ async def run_retriever(
     RetrieverTestResult
         Оценки ответа на текущий вопрос.
     """
-    async with httpx.AsyncClient() as client:
+    async with httpx.AsyncClient(verify=ctx) as client:
         response: Final = await client.post(
             address,
             json={"query": row.user_input, "top_k": 5},
@@ -156,7 +156,6 @@ async def run_retriever(
                 "Accept": "application/json",
             },
             timeout=30,
-            verify=ctx,
         )
         response.raise_for_status()
         data: Final = response.json()
