@@ -156,7 +156,7 @@ async def run_retriever(
                 "Accept": "application/json",
             },
             timeout=30,
-            context=ctx,
+            verify=ctx,
         )
         response.raise_for_status()
         data: Final = response.json()
@@ -164,7 +164,6 @@ async def run_retriever(
     async with asyncio.TaskGroup() as tg:
         entity: Final = tg.create_task(
             metrics.entity.ascore(
-                user_input=row.user_input,
                 reference=row.reference,
                 retrieved_contexts=contexts,
             )
@@ -178,6 +177,7 @@ async def run_retriever(
         )
         recall: Final = tg.create_task(
             metrics.recall.ascore(
+                user_input=row.user_input,
                 reference=row.reference,
                 retrieved_contexts=contexts,
             )
