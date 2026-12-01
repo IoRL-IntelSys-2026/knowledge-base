@@ -51,7 +51,6 @@ jobs:
     - name: Find formatting issues
       run: |
         ruff format --diff .
-      continue-on-error: true
     - name: Test with pytest
       run: |
         python -X dev -m pytest .
