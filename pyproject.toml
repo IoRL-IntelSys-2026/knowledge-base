@@ -142,6 +142,6 @@ include-package-data = true
 devel = [
     "pytest==9.2.0",
     "mypy==2.4.1",
-    "ruff==0.17.3",
+    "ruff==0.17.6",
     "build==1.6.1",
 ]
