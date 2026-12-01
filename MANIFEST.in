@@ -1,1 +1,2 @@
-include data/dataset.csv
+graft src/*/data
+global-include py.typed

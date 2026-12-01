@@ -1,7 +1,7 @@
 """Тестирование интерфейса командной строки оценщика."""
 
 from argparse import ArgumentError
-from pathlib import Path
+from importlib.resources import files
 from typing import Final
 
 import pytest
@@ -24,7 +24,8 @@ def test_args() -> None:
         )
     valid: Final = parse_args(["--model=whatever"], exit_on_error=False)
     assert valid.loglevel == "INFO"
-    assert valid.dataset == Path(__file__).parents[2] / "data" / "dataset.csv"
+    assert valid.dataset == files("evaluator.data").joinpath("dataset.csv")
     assert valid.model == "whatever"
     assert valid.llm_address == "http://localhost:8000/"
     assert valid.retriever_address == "http://localhost:8001/retrieve"
+    assert valid.dataset.is_file()

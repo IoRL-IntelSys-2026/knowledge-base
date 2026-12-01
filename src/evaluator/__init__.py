@@ -4,6 +4,7 @@ import argparse
 import asyncio
 import datetime as dt
 import logging
+from importlib.resources import Traversable, as_file, files
 from os import environ, getenv
 from pathlib import Path
 from ssl import SSLContext, create_default_context
@@ -98,7 +99,7 @@ def parse_args(
         help=(
             "Путь до датасета с вопросами и ответами (по умолчанию %(default)s)."
         ),
-        default=Path(__file__).parents[2] / "data" / "dataset.csv",
+        default=files("evaluator.data").joinpath("dataset.csv"),
         type=Path,
     )
     parser.add_argument(
@@ -197,6 +198,24 @@ async def run_retriever(
     }
 
 
+def _fetch_dataset(location: Path | Traversable) -> Dataset[EvalRow]:
+    if isinstance(location, Traversable):
+        with as_file(location) as f:
+            return Dataset(
+                name=f.stem,
+                backend="local/csv",
+                root_dir=f.parent,
+                data_model=EvalRow,
+            )
+    else:
+        return Dataset(
+            name=location.stem,
+            backend="local/csv",
+            root_dir=location.parent,
+            data_model=EvalRow,
+        )
+
+
 def main() -> None:
     """Точка входа в скрипт. Собирает аргументы и запускает проверку RAG."""
     args: Final = parse_args(None)
@@ -207,12 +226,7 @@ def main() -> None:
             "%(levelname)s - %(message)s"
         ),
     )
-    dataset: Final[Dataset[EvalRow]] = Dataset(
-        name=args.dataset.stem,
-        backend="local/csv",
-        root_dir=args.dataset.parent,
-        data_model=EvalRow,
-    )
+    dataset: Final[Dataset[EvalRow]] = _fetch_dataset(args.dataset)
     client: Final = AsyncOpenAI(
         base_url=args.llm_address, api_key=getenv("LLM_API_KEY", "ollama")
     )
