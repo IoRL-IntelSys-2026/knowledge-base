@@ -1,5 +1,7 @@
 """Тестирует RAG с помощью LLM-судьи."""
 
+__all__ = ["main", "parse_args", "run_retriever"]
+
 import argparse
 import asyncio
 import datetime as dt
