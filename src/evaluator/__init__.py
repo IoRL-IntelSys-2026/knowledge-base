@@ -4,7 +4,8 @@ import argparse
 import asyncio
 import datetime as dt
 import logging
-from importlib.resources import Traversable, as_file, files
+from importlib.resources import as_file, files
+from importlib.resources.abc import Traversable
 from os import environ, getenv
 from pathlib import Path
 from ssl import SSLContext, create_default_context
