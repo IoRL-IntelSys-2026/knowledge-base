@@ -60,7 +60,7 @@ jobs:
     - name: Check that the package builds correctly
       run: |
         mkdir dist
-        log="$(pip wheel --no-deps -w ./dist . | tail -n 3)"
+        log="$(pip wheel -r requirements.txt --no-deps --only-binary :all: --require-hashes -w ./dist . | tail -n 3)"
         fname="${log% size=*}"
         fname="${fname##*filename=}"
         # See note for the "Install app dependencies" step
