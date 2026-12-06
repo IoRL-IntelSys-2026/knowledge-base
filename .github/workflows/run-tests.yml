@@ -36,7 +36,9 @@ jobs:
       run: |
         pip install --upgrade pip
         # All dependencies should be pinned to hashes
-        pip install -r requirements.txt --only-binary :all: --require-hashes
+        # Temporarily disable dependency resolution due to bad
+        # dependency version bounds in the dependencies' pyprojects
+        pip install -r requirements.txt --no-deps --only-binary :all: --require-hashes
     - name: Install development dependencies
       run: |
         pip install -r dev-requirements.txt --only-binary :all: --require-hashes
