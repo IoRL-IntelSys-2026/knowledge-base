@@ -63,13 +63,13 @@ jobs:
         log="$(pip wheel --no-deps -w ./dist . | tail -n 3)"
         fname="${log% size=*}"
         fname="${fname##*filename=}"
-        fhash="${log%Stored*}"
+        fhash="${log%$'\nStored'*}"
         fhash="${fhash##*sha256=}"
         # See note for the "Install app dependencies" step
         python -c "from pathlib import Path
         from sys import argv
         with Path('requirements.txt').open('a', encoding='utf-8') as f:
-            f.write('{} --hash=sha256:{}'.format(Path(argv[1]).resolve(True).as_uri(), argv[2]))" "dist/$fname" "$fhash"
+            f.write('{} \\\\\\n--hash=sha256:{}'.format(Path(argv[1]).resolve(True).as_uri(), argv[2]))" "dist/$fname" "$fhash"
         cat requirements.txt
         pip install -r requirements.txt --no-deps --only-binary :all: "dist/$fname"
         # Test that the script exists
