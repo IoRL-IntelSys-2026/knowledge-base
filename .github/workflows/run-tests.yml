@@ -63,7 +63,7 @@ jobs:
         log="$(pip wheel --no-deps -w ./dist . | tail -n 3)"
         fname="${log% size=*}"
         fname="${fname##*filename=}"
-        fhash="${log%$'\nStored'*}"
+        fhash="${log%Stored*}"
         fhash="${fhash##*sha256=}"
         # See note for the "Install app dependencies" step
         python -c "from pathlib import Path
