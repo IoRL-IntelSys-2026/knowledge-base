@@ -64,15 +64,11 @@ jobs:
         fname="${log% size=*}"
         fname="${fname##*filename=}"
         fhash="${log##*sha256=}"
-        fhash="${fhash%$'\n'*}"
         # See note for the "Install app dependencies" step
         python -c "from pathlib import Path
+        from sys import argv
         with Path('requirements.txt').open('a', encoding='utf-8') as f:
-            f.write(
-                '{} --hash=${fhash}'.format(
-                    Path('dist/$fname').resolve(True).as_uri()
-                )
-            )"
+            f.write('{} --hash={}'.format(Path(argv[1]).resolve(True).as_uri(), argv[2]))" "dist/$fname" "$fhash"
         pip install -r requirements.txt --no-deps --only-binary :all: "dist/$fname"
         # Test that the script exists
         rag-evaluator --help
